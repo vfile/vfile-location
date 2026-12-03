@@ -159,6 +159,72 @@ test('toPoint(offset)', async function (t) {
       [4, 1, 4, 1, 3, 2, 3, 2]
     )
   })
+
+  await t.test('should return points when moving forward', async function () {
+    const place = location('a\nbb\nccc\ndddd')
+
+    assert.deepEqual(
+      [0, 1, 2, 2, 3, 5, 5, 8, 9, 12, 12].map(function (offset) {
+        return place.toPoint(offset)
+      }),
+      [
+        {line: 1, column: 1, offset: 0},
+        {line: 1, column: 2, offset: 1},
+        {line: 2, column: 1, offset: 2},
+        {line: 2, column: 1, offset: 2},
+        {line: 2, column: 2, offset: 3},
+        {line: 3, column: 1, offset: 5},
+        {line: 3, column: 1, offset: 5},
+        {line: 3, column: 4, offset: 8},
+        {line: 4, column: 1, offset: 9},
+        {line: 4, column: 4, offset: 12},
+        {line: 4, column: 4, offset: 12}
+      ]
+    )
+  })
+
+  await t.test(
+    'should return points when moving forward and slightly backward',
+    async function () {
+      const place = location('a\nbb\nccc\ndddd')
+
+      assert.deepEqual(
+        [0, 12, 9, 5, 8, 3, 4, 2, 12, 11].map(function (offset) {
+          return place.toPoint(offset)?.line
+        }),
+        [1, 4, 4, 3, 3, 2, 2, 2, 4, 4]
+      )
+    }
+  )
+
+  await t.test(
+    'should not let invalid input affect later points',
+    async function () {
+      const place = location('a\nbb\nccc')
+
+      assert.deepEqual(
+        [5, -1, 6, NaN, undefined, 7, null, 8, 10, 9, Infinity, 2].map(
+          function (offset) {
+            return place.toPoint(offset)?.column
+          }
+        ),
+        [
+          1,
+          undefined,
+          2,
+          undefined,
+          undefined,
+          3,
+          undefined,
+          4,
+          undefined,
+          undefined,
+          undefined,
+          1
+        ]
+      )
+    }
+  )
 })
 
 test('info surrounding EOF w/o EOL', async function (t) {
