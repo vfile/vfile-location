@@ -9,6 +9,20 @@ test('location', async function (t) {
     ])
   })
 
+  await t.test('should index UTF-8 bytes as text', async function () {
+    const place = location(new TextEncoder().encode('猫😀\r\ne\u{301}'))
+
+    assert.deepEqual(place.toPoint(5), {line: 2, column: 1, offset: 5})
+    assert.equal(place.toOffset({line: 2, column: 3}), 7)
+    assert.equal(place.toPoint(8), undefined)
+  })
+
+  await t.test('should preserve a leading byte order mark', async function () {
+    const place = location(new Uint8Array([239, 187, 191, 10]))
+
+    assert.equal(place.toOffset({line: 2, column: 1}), 2)
+  })
+
   await t.test('should expose `toOffset`', async function () {
     assert.equal(typeof location('').toOffset, 'function')
   })
