@@ -90,7 +90,7 @@ Also implemented in Rust in [`wooorm/markdown-rs`][github-markdown-rs].
 ###### Parameters
 
 * `file` (`VFile | Value`)
-  — file to index
+  — file to index (raw bytes are decoded as UTF-8, preserving a leading BOM)
 
 ###### Returns
 
