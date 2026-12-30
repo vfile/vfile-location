@@ -16,6 +16,12 @@ test('location', async function (t) {
   await t.test('should expose `toPoint` for `doc`', async function () {
     assert.equal(typeof location('').toOffset, 'function')
   })
+
+  await t.test('should support a `Uint8Array` (w/ BOM)', async function () {
+    const place = location(new TextEncoder().encode('\u{FEFF}a\nb'))
+
+    assert.equal(place.toOffset({line: 2, column: 1}), 3)
+  })
 })
 
 test('toOffset(point)', async function (t) {
